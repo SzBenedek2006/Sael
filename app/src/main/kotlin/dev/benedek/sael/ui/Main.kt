@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,8 +89,10 @@ import dev.benedek.sael.utils.formatDuration
 import dev.benedek.sael.viewmodels.MainViewModel
 import io.morfly.compose.bottomsheet.material3.BottomSheetScaffold
 import io.morfly.compose.bottomsheet.material3.BottomSheetScaffoldState
+import io.morfly.compose.bottomsheet.material3.BottomSheetState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetState
+import kotlinx.coroutines.launch
 import kotlin.math.pow
 
 @Stable
@@ -213,7 +216,8 @@ fun Main() {
 					viewModel::pause,
 					viewModel::resume,
 					viewModel::stop,
-					viewModel::currentPositionMs
+					viewModel::currentPositionMs,
+					bottomSheetState
 				)
 			},
 			sheetShape = RoundedCornerShape(
@@ -317,7 +321,8 @@ fun PlayerSheet(
 	pause: () -> Unit,
 	play: () -> Unit,
 	stop: () -> Unit,
-	currentPosition: () -> Long // In Milliseconds
+	currentPosition: () -> Long, // In Milliseconds
+	bottomSheetState: BottomSheetState<SheetValue>
 ) {
 
 	// val viewModel: MainViewModel = viewModel()
@@ -342,7 +347,8 @@ fun PlayerSheet(
 				isPlaying,
 				pause,
 				play,
-				currentPosition
+				currentPosition,
+				bottomSheetState
 			)
 			Player(openFraction, Modifier, it)
 		}
@@ -369,7 +375,6 @@ fun PlayerSheet(
 	}
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Track) {
 	val compositeLandscape = LocalIsLandscape.current
@@ -441,15 +446,20 @@ fun MiniPlayer(
 	isPlaying: () -> Boolean,
 	pause: () -> Unit,
 	play: () -> Unit,
-	currentPosition: () -> Long // In Milliseconds
+	currentPosition: () -> Long, // In Milliseconds
+	bottomSheetState: BottomSheetState<SheetValue>
 ) {
-
-
 	val context = LocalContext.current
+	val scope = rememberCoroutineScope()
 	Column(
 		Modifier
             .fillMaxWidth()
             .alpha(openFraction().pow(50))
+			.clickable(openFraction() == 1f) {
+				scope.launch {
+					bottomSheetState.animateTo(SheetValue.Expanded)
+				}
+			}
 	) {
 		Row(
 			Modifier.fillMaxWidth(),
@@ -705,13 +715,14 @@ fun MainPreview() {
 	}
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 fun MiniPlayerPreview() {
 	SaelTheme {
 		Surface {
 			MiniPlayer(
-				openFraction = { 0.99f },
+				openFraction = { 1f },
 				isPortrait = true,
 				track = Track(
 					id = 10,
@@ -731,7 +742,14 @@ fun MiniPlayerPreview() {
 				isPlaying = { true },
 				pause = {},
 				play = {},
-				currentPosition = { 5L }
+				currentPosition = { 5L },
+				rememberBottomSheetState(
+					initialValue = SheetValue.PartiallyExpanded,
+					defineValues = {
+						// Bottom sheet offset is 60%, meaning it takes 40% of the screen.
+						SheetValue.PartiallyExpanded at height(navigationBarHeight + MiniPlayerDimensions.height)
+					}
+				)
 			)
 		}
 	}
@@ -742,9 +760,11 @@ fun MiniPlayerPreview() {
 @Composable
 fun PlayerPreview() {
 	SaelTheme {
-		Surface() {
+		Surface {
 			Player(
-				{ 0.0f }, Modifier, Track(
+				openFraction = { 0.0f },
+				modifier = Modifier,
+				track = Track(
 					id = 10,
 					title = "Title",
 					artist = "Artist",
