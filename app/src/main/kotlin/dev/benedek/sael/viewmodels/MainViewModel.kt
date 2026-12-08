@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
@@ -26,14 +27,28 @@ class MainViewModel : ViewModel() {
 
     val tracks = _tracks.asStateFlow()
     var mediaController: MediaController? = null
-        set(value) {
-            field = value
-            value?.addListener(object : Player.Listener {
-                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                    isPlaying = playWhenReady
-                }
-            })
+
+    fun attachController(controller: MediaController?) {
+        mediaController = controller ?: return
+
+        isPlaying = controller.isPlaying
+        currentPositionMs = controller.currentPosition
+
+        val mediaId = controller.currentMediaItem?.mediaId
+        if (!mediaId.isNullOrEmpty()) {
+            // Needed for getting player when relaunched and still playing
+            viewModelScope.launch {
+                track = _tracks.first { it.isNotEmpty() }.find { it.id.toString() == mediaId }
+            }
         }
+
+
+		controller.addListener(object : Player.Listener {
+			override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+				isPlaying = playWhenReady
+			}
+		})
+    }
 
 
     var isPlaying by mutableStateOf(false)
@@ -78,7 +93,10 @@ class MainViewModel : ViewModel() {
             Log.d(this.toString(), "mediaController was null")
             return
         }
-        val mediaItem = MediaItem.fromUri(track.contentUri)
+        val mediaItem = MediaItem.Builder()
+            .setMediaId(track.id.toString())
+            .setUri(track.contentUri)
+            .build()
 
         controller.setMediaItem(mediaItem)
         controller.prepare()
@@ -106,6 +124,10 @@ class MainViewModel : ViewModel() {
                 delay(1000L / 30L) // ~30fps
             }
         }
+    }
+
+    fun detachController() {
+        mediaController = null
     }
 
 

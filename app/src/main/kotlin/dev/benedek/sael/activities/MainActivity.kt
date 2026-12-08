@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
         controllerFuture.addListener(
             {
                 controller = controllerFuture.get()
-                viewModel.mediaController = controller
+                viewModel.attachController(controller)
             },
             ContextCompat.getMainExecutor(this),
         )
@@ -126,6 +126,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        viewModel.detachController()
         controller = null
         MediaController.releaseFuture(controllerFuture)
     }
