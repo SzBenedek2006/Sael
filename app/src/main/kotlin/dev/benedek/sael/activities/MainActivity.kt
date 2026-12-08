@@ -58,20 +58,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         checkAndRequestPermissions()
 
-
         setContent {
             val windowInfo = LocalWindowInfo.current
             val isLandscape = windowInfo.containerSize.width > windowInfo.containerSize.height
-
-
-
 
             SaelTheme() {
                 CompositionLocalProvider(
@@ -114,9 +109,11 @@ class MainActivity : ComponentActivity() {
             )
             .buildAsync()
 
+        /**
+         * This asynchronously adds a listener using ListenableFuture by guava
+         */
         controllerFuture.addListener(
             {
-                // MediaController is available here with controllerFuture.get()
                 controller = controllerFuture.get()
                 viewModel.mediaController = controller
             },
