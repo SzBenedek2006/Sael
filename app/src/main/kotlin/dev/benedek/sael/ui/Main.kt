@@ -547,11 +547,12 @@ fun PlayerControls(openFraction: () -> Float, modifier: Modifier = Modifier, tra
 
             Column(Modifier.fillMaxWidth()) {
 
+                val state = rememberSliderState()
 
                 var dragProgress by remember { mutableFloatStateOf(Float.NaN) }
                 val currentPosition = viewModel.currentPositionMs
 
-                val displayProgress = if (!dragProgress.isNaN()) {
+                state.value = if (!dragProgress.isNaN()) {
                     dragProgress
                 } else {
                     if (track.duration > 0) (currentPosition.toFloat() / track.duration).coerceIn(0f, 1f) else 0f
@@ -566,7 +567,7 @@ fun PlayerControls(openFraction: () -> Float, modifier: Modifier = Modifier, tra
 
 
                 Slider(
-                    state = rememberSliderState(displayProgress), // FIXME: test
+                    state = state,
                     onValueChange = { newValue ->
                         dragProgress = newValue
                     },
