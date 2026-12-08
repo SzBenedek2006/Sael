@@ -679,29 +679,32 @@ fun MainPreview() {
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 fun MiniPlayerPreview() {
-    SaelTheme() {
-        MiniPlayer(
-            { 1f },
-            true, Track(
-            id = 10,
-            title = "Title",
-            artist = "Artist",
-            album = "Album",
-            duration = 10L,
-            trackNumber = 1,
-            year = 10,
-            path = "",
-            mimeType = "",
-            bitrate = 10,
-            contentUri = "".toUri(),
-            artworkUri = "".toUri(),
-            lrcPath = null
-            ),
-            {true},
-            {},
-            {},
-            {5L}
-        )
+    SaelTheme {
+        Surface {
+            MiniPlayer(
+				openFraction = { 0.99f },
+				isPortrait = true,
+				track = Track(
+					id = 10,
+					title = "Title",
+					artist = "Artist",
+					album = "Album",
+					duration = 10L,
+					trackNumber = 1,
+					year = 10,
+					path = "",
+					mimeType = "",
+					bitrate = 10,
+					contentUri = "".toUri(),
+					artworkUri = "".toUri(),
+					lrcPath = null
+				),
+				isPlaying = { true },
+				pause = {},
+				play = {},
+				currentPosition = { 5L }
+            )
+        }
     }
 }
 
