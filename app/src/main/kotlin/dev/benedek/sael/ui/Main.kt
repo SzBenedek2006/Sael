@@ -50,6 +50,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -546,7 +547,6 @@ fun PlayerControls(openFraction: () -> Float, modifier: Modifier = Modifier, tra
 
             }
 
-            @OptIn(ExperimentalMaterial3Api::class)
             Column(Modifier.fillMaxWidth()) {
 
 
@@ -568,7 +568,7 @@ fun PlayerControls(openFraction: () -> Float, modifier: Modifier = Modifier, tra
 
 
                 Slider(
-                    value = displayProgress,
+                    state = rememberSliderState(displayProgress), // FIXME: test
                     onValueChange = { newValue ->
                         dragProgress = newValue
                     },
