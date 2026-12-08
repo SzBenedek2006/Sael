@@ -6,8 +6,8 @@ plugins {
 android {
     namespace = "dev.benedek.sael"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
+        version = release(37) {
+            minorApiLevel = 2
         }
     }
 
@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui.compose)
     implementation(libs.media3.session)
+    implementation(libs.media3.common.ktx)
 
     // Coil
     implementation(libs.coil.compose)
