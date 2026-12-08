@@ -243,7 +243,6 @@ fun Main() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackList(paddingValues: PaddingValues, trackList: List<Track>, onItemClick: (Track) -> Unit, onFavoriteClick: (Track) -> Unit) {
 
@@ -262,7 +261,6 @@ fun TrackList(paddingValues: PaddingValues, trackList: List<Track>, onItemClick:
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackListItem(track: Track, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
     Column(Modifier
