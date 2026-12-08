@@ -32,7 +32,7 @@ class MainViewModel : ViewModel() {
 		mediaController = controller ?: return
 
 		isPlaying = controller.isPlaying
-		currentPositionMs = controller.currentPosition
+		startPollingPosition()
 
 		val mediaId = controller.currentMediaItem?.mediaId
 		if (!mediaId.isNullOrEmpty()) {
