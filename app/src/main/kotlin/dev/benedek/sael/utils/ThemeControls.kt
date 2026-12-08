@@ -1,5 +1,5 @@
 package dev.benedek.sael.utils
 
 object ThemeControls {
-    val pureBlack = false
+	val pureBlack = false
 }

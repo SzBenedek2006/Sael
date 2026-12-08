@@ -21,26 +21,26 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
-    public var track by mutableStateOf<Track?>(null)
-    private val _tracks =
-        MutableStateFlow<List<Track>>(emptyList())
+	public var track by mutableStateOf<Track?>(null)
+	private val _tracks =
+		MutableStateFlow<List<Track>>(emptyList())
 
-    val tracks = _tracks.asStateFlow()
-    var mediaController: MediaController? = null
+	val tracks = _tracks.asStateFlow()
+	var mediaController: MediaController? = null
 
-    fun attachController(controller: MediaController?) {
-        mediaController = controller ?: return
+	fun attachController(controller: MediaController?) {
+		mediaController = controller ?: return
 
-        isPlaying = controller.isPlaying
-        currentPositionMs = controller.currentPosition
+		isPlaying = controller.isPlaying
+		currentPositionMs = controller.currentPosition
 
-        val mediaId = controller.currentMediaItem?.mediaId
-        if (!mediaId.isNullOrEmpty()) {
-            // Needed for getting player when relaunched and still playing
-            viewModelScope.launch {
-                track = _tracks.first { it.isNotEmpty() }.find { it.id.toString() == mediaId }
-            }
-        }
+		val mediaId = controller.currentMediaItem?.mediaId
+		if (!mediaId.isNullOrEmpty()) {
+			// Needed for getting player when relaunched and still playing
+			viewModelScope.launch {
+				track = _tracks.first { it.isNotEmpty() }.find { it.id.toString() == mediaId }
+			}
+		}
 
 
 		controller.addListener(object : Player.Listener {
@@ -48,87 +48,88 @@ class MainViewModel : ViewModel() {
 				isPlaying = playWhenReady
 			}
 		})
-    }
+	}
 
 
-    var isPlaying by mutableStateOf(false)
-    var currentPositionMs by mutableLongStateOf(0L)
+	var isPlaying by mutableStateOf(false)
+	var currentPositionMs by mutableLongStateOf(0L)
 
-    fun scanTracks(context: Context) {
+	fun scanTracks(context: Context) {
 
-        viewModelScope.launch(Dispatchers.IO) {
+		viewModelScope.launch(Dispatchers.IO) {
 
-            Log.i("MainViewModel", "Scanning tracks...")
+			Log.i("MainViewModel", "Scanning tracks...")
 
-            val dataSource =
-                MediaStoreTrackDataSource(context)
+			val dataSource =
+				MediaStoreTrackDataSource(context)
 
-            _tracks.value =
-                dataSource.loadTracks()
+			_tracks.value =
+				dataSource.loadTracks()
 
-            Log.i(
-                "MainViewModel",
-                "Found ${_tracks.value.size} tracks"
-            )
-        }
-    }
+			Log.i(
+				"MainViewModel",
+				"Found ${_tracks.value.size} tracks"
+			)
+		}
+	}
 
-    fun resume() {
-        mediaController?.play()
-    }
+	fun resume() {
+		mediaController?.play()
+	}
 
-    fun pause() {
-        mediaController?.pause()
-    }
+	fun pause() {
+		mediaController?.pause()
+	}
 
-    fun stop() {
-        mediaController?.stop()
-        mediaController?.clearMediaItems()
-    }
-
-
-    fun playTrack(track: Track) {
-        Log.i(this.toString(),"Playing this track: $track")
-        val controller = mediaController ?: run {
-            Log.d(this.toString(), "mediaController was null")
-            return
-        }
-        val mediaItem = MediaItem.Builder()
-            .setMediaId(track.id.toString())
-            .setUri(track.contentUri)
-            .build()
-
-        controller.setMediaItem(mediaItem)
-        controller.prepare()
-        controller.play()
-
-        this.track = track
+	fun stop() {
+		mediaController?.stop()
+		mediaController?.clearMediaItems()
+	}
 
 
-        startPollingPosition()
-    }
+	fun playTrack(track: Track) {
+		Log.i(this.toString(), "Playing this track: $track")
+		val controller = mediaController ?: run {
+			Log.d(this.toString(), "mediaController was null")
+			return
+		}
+		val mediaItem = MediaItem.Builder()
+			.setMediaId(track.id.toString())
+			.setUri(track.contentUri)
+			.build()
 
-    fun seekTo(positionMs: Long) {
-        mediaController?.seekTo(positionMs)
-        currentPositionMs = positionMs
-    }
-    private fun startPollingPosition() {
-        viewModelScope.launch(Dispatchers.Main) {
-            while (true) {
-                mediaController?.let {
-                    // Only update if playing, or if we just loaded a track
-                    if (it.isPlaying) {
-                        currentPositionMs = it.currentPosition
-                    }
-                }
-                delay(1000L / 30L) // ~30fps
-            }
-        }
-    }
+		controller.setMediaItem(mediaItem)
+		controller.prepare()
+		controller.play()
 
-    fun detachController() {
-        mediaController = null
-    }
+		this.track = track
+
+
+		startPollingPosition()
+	}
+
+	fun seekTo(positionMs: Long) {
+		mediaController?.seekTo(positionMs)
+		currentPositionMs = positionMs
+	}
+
+	private fun startPollingPosition() {
+		viewModelScope.launch(Dispatchers.Main) {
+			while (true) {
+				mediaController?.let {
+					// Only update if playing, or if we just loaded a track
+					if (it.isPlaying) {
+						currentPositionMs = it.currentPosition
+					}
+				}
+				delay(1000L / 30L) // ~30fps
+			}
+		}
+	}
+
+	fun detachController() {
+		mediaController = null
+	}
 
 
 }
