@@ -2,6 +2,7 @@
 
 package dev.benedek.sael.ui
 
+import android.content.ContentResolver
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -82,6 +83,7 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import dev.benedek.sael.R
 import dev.benedek.sael.data.model.Track
 import dev.benedek.sael.ui.reusable.FlatEdgeLinearProgressIndicator
 import dev.benedek.sael.ui.theme.SaelTheme
@@ -218,7 +220,21 @@ fun Main() {
 					viewModel::stop,
 					viewModel::currentPositionMs,
 					bottomSheetState
-				)
+				) {
+					viewModel.track?.let {
+						MiniPlayer(
+							progress,
+							!LocalIsLandscape.current,
+							it, // track if not null
+							viewModel::isPlaying,
+							viewModel::pause,
+							viewModel::resume,
+							viewModel::currentPositionMs,
+							bottomSheetState
+						)
+						Player(progress, Modifier, it)
+					}
+				}
 			},
 			sheetShape = RoundedCornerShape(
 				topStart = sheetCornerRadius,
@@ -322,37 +338,16 @@ fun PlayerSheet(
 	play: () -> Unit,
 	stop: () -> Unit,
 	currentPosition: () -> Long, // In Milliseconds
-	bottomSheetState: BottomSheetState<SheetValue>
+	bottomSheetState: BottomSheetState<SheetValue>,
+	content: @Composable () -> Unit
 ) {
-
-	// val viewModel: MainViewModel = viewModel()
-	var displayedTrack by remember {
-		mutableStateOf(track)
-	}
-	if (track != null) displayedTrack = track
-
-	val compositeLandscape = LocalIsLandscape.current
-	val isPortrait = !compositeLandscape
 
 	Box(Modifier.fillMaxSize()) {
 
 		val width = 32.dp
 		val height = 4.dp
 
-		displayedTrack?.let {
-			MiniPlayer(
-				openFraction,
-				isPortrait,
-				it, // track if not null
-				isPlaying,
-				pause,
-				play,
-				currentPosition,
-				bottomSheetState
-			)
-			Player(openFraction, Modifier, it)
-		}
-
+		content()
 
 		// Drag handle
 		val topPaddingDp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -759,6 +754,7 @@ fun MiniPlayerPreview() {
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 fun PlayerPreview() {
+	val context = LocalContext.current
 	SaelTheme {
 		Surface {
 			Player(
@@ -776,7 +772,7 @@ fun PlayerPreview() {
 					mimeType = "",
 					bitrate = 10,
 					contentUri = "".toUri(),
-					artworkUri = "".toUri(),
+					artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
 					lrcPath = null
 				)
 			)
