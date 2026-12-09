@@ -14,7 +14,7 @@ android {
 	defaultConfig {
 		applicationId = "dev.benedek.sael"
 		minSdk = 24
-		targetSdk = 36
+		targetSdk = 37
 		versionCode = 3
 		versionName = "0.4"
 
