@@ -212,14 +212,6 @@ fun Main() {
 			sheetContent = {
 				PlayerSheet(
 					progress,
-					Modifier,
-					viewModel.track,
-					viewModel::isPlaying,
-					viewModel::pause,
-					viewModel::resume,
-					viewModel::stop,
-					viewModel::currentPositionMs,
-					bottomSheetState
 				) {
 					viewModel.track?.let {
 						MiniPlayer(
@@ -327,22 +319,14 @@ fun TrackListItem(track: Track, onClick: () -> Unit, onFavoriteClick: () -> Unit
 	}
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerSheet(
 	openFraction: () -> Float,
 	modifier: Modifier = Modifier,
-	track: Track?,
-	isPlaying: () -> Boolean,
-	pause: () -> Unit,
-	play: () -> Unit,
-	stop: () -> Unit,
-	currentPosition: () -> Long, // In Milliseconds
-	bottomSheetState: BottomSheetState<SheetValue>,
 	content: @Composable () -> Unit
 ) {
 
-	Box(Modifier.fillMaxSize()) {
+	Box(modifier.fillMaxSize()) {
 
 		val width = 32.dp
 		val height = 4.dp
@@ -392,7 +376,7 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
                         .weight(0.5f)
                         .fillMaxWidth()
                         .padding(bottom = innerPadding),
-					track
+					track.artworkUri.toString()
 				)
 				PlayerControls(
 					openFraction,
@@ -416,7 +400,7 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
                         .weight(1 / 3f)
                         .fillMaxHeight()
                         .padding(end = innerPadding),
-					track
+					track.artworkUri.toString()
 				)
 				PlayerControls(
 					openFraction,
@@ -520,7 +504,7 @@ fun MiniPlayer(
 }
 
 @Composable
-fun PlayerImage(modifier: Modifier = Modifier, track: Track) {
+fun PlayerImage(modifier: Modifier = Modifier, artworkUri: String) {
 	Box(modifier, Alignment.Center) {
 		Box(
 			Modifier
@@ -528,7 +512,7 @@ fun PlayerImage(modifier: Modifier = Modifier, track: Track) {
                 .fillMaxSize()
 		) {
 			AsyncImage(
-				track.artworkUri,
+				artworkUri,
 				"Cover",
 				Modifier
                     .fillMaxSize()
@@ -539,7 +523,11 @@ fun PlayerImage(modifier: Modifier = Modifier, track: Track) {
 }
 
 @Composable
-fun PlayerControls(openFraction: () -> Float, modifier: Modifier = Modifier, track: Track) {
+fun PlayerControls(
+	openFraction: () -> Float,
+	modifier: Modifier = Modifier,
+	track: Track
+) {
 
 	val viewModel: MainViewModel = viewModel()
 
@@ -752,11 +740,13 @@ fun MiniPlayerPreview() {
 
 
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES, widthDp = 620, heightDp = 380)
 @Composable
 fun PlayerPreview() {
 	val context = LocalContext.current
 	SaelTheme {
 		Surface {
+			Text(LocalIsLandscape.current.toString())
 			Player(
 				openFraction = { 0.0f },
 				modifier = Modifier,
