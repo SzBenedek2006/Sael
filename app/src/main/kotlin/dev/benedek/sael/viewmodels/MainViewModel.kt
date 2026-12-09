@@ -44,8 +44,9 @@ class MainViewModel : ViewModel() {
 
 
 		controller.addListener(object : Player.Listener {
-			override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-				isPlaying = playWhenReady
+			override fun onIsPlayingChanged(isPlaying: Boolean) {
+				super.onIsPlayingChanged(isPlaying)
+				this@MainViewModel.isPlaying = isPlaying
 			}
 		})
 	}
