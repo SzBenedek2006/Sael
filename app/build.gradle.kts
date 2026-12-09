@@ -64,7 +64,7 @@ dependencies {
 	implementation(libs.media3.common.ktx)
 
 	// Coil
-	implementation(libs.coil.compose)
+	implementation(libs.coil3.compose)
 
 	// Advanced Bottom Sheet for Compose
 	implementation(libs.advanced.bottomsheet.material3)

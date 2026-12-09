@@ -81,7 +81,7 @@ import androidx.compose.ui.util.lerp
 import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import dev.benedek.sael.data.model.Track
 import dev.benedek.sael.ui.reusable.FlatEdgeLinearProgressIndicator
 import dev.benedek.sael.ui.theme.SaelTheme

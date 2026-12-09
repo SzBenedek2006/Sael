@@ -18,7 +18,7 @@ materialIconsExtendedAndroid = "1.7.8"
 materialIconsExtendedDesktop = "1.7.8"
 media3 = "1.11.1"
 viewModel = "2.11.1"
-coil = "2.7.0"
+coil3 = "3.6.0"
 advancedBottomsheet = "0.1.0"
 
 [libraries]
@@ -46,7 +46,7 @@ media3-common-ktx = { group = "androidx.media3", name = "media3-common-ktx", ver
 media3-ui-compose = { group = "androidx.media3", name = "media3-ui-compose", version.ref = "media3" }
 media3-decoder = { group = "androidx.media3", name = "media3-decoder", version.ref = "media3" }
 viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "viewModel" }
-coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil3-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil3" }
 advanced-bottomsheet-material3 = { group = "io.morfly.compose", name = "advanced-bottomsheet-material3", version.ref = "advancedBottomsheet" }
 
 [plugins]
