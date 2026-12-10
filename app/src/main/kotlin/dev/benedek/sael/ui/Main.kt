@@ -48,10 +48,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
+import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import dev.benedek.sael.data.model.Track
+import dev.benedek.sael.ui.reusable.TEST_ARTWORK_URI
 import dev.benedek.sael.ui.reusable.isPortrait
 import dev.benedek.sael.ui.theme.SaelTheme
 import dev.benedek.sael.viewmodels.MainViewModel
@@ -286,5 +288,33 @@ fun TrackListItem(track: Track, onClick: () -> Unit, onFavoriteClick: () -> Unit
 private fun MainPreview() {
 	SaelTheme {
 		Main()
+	}
+}
+
+@Preview(uiMode = UI_MODE_NIGHT_YES)
+@Composable
+private fun TrackListItemPreview() {
+	SaelTheme(true) {
+		Surface {
+			TrackListItem(
+				track = Track(
+					id = 10,
+					title = "Title",
+					artist = "Artist",
+					album = "Album",
+					duration = 10L,
+					trackNumber = 1,
+					year = 10,
+					path = "",
+					mimeType = "",
+					bitrate = 10,
+					contentUri = "".toUri(),
+					artworkUri = TEST_ARTWORK_URI.toUri(),
+					lrcPath = null
+				),
+				onClick = {},
+				onFavoriteClick = {}
+			)
+		}
 	}
 }
