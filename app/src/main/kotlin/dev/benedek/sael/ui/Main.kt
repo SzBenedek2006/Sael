@@ -53,11 +53,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -104,8 +103,22 @@ object MiniPlayerDimensions {
 	val cornerRadius = Dp(12f)
 }
 
-val LocalIsLandscape = compositionLocalOf { false }
 
+@Composable
+fun isLandscape(): Boolean {
+	val windowInfo = LocalWindowInfo.current
+	val isLandscape by remember(windowInfo) {
+		derivedStateOf {
+			windowInfo.containerSize.width > windowInfo.containerSize.height
+		}
+	}
+	return isLandscape
+}
+
+@Composable
+fun isPortrait(): Boolean {
+	return !isLandscape()
+}
 
 // I still don't understand why Compose doesn't have accessible properties like expanded ratio.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -214,7 +227,7 @@ fun Main() {
 					viewModel.track?.let {
 						MiniPlayer(
 							progress,
-							!LocalIsLandscape.current,
+							isPortrait(),
 							it, // track if not null
 							viewModel::isPlaying,
 							viewModel::pause,
@@ -361,8 +374,7 @@ fun Player(
 	resume: () -> Unit,
 	pause: () -> Unit
 ) {
-	val compositeLandscape = LocalIsLandscape.current
-	val isPortrait = !compositeLandscape
+	val isPortrait = isPortrait()
 
 	val outerPadding = 24.dp
 	val innerPadding = 16.dp
@@ -786,36 +798,33 @@ private fun MiniPlayerPreview() {
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES, widthDp = 620, heightDp = 380)
 @Composable
 private fun PlayerPreview() {
-	val windowSize = LocalWindowInfo.current.containerSize
-	CompositionLocalProvider(LocalIsLandscape provides (windowSize.width > windowSize.height)) {
-		val context = LocalContext.current
-		SaelTheme {
-			Surface {
-				Player(
-					openFraction = { 0.0f },
-					modifier = Modifier,
-					track = Track(
-						id = 10,
-						title = "Title",
-						artist = "Artist",
-						album = "Album",
-						duration = 10,
-						trackNumber = 1,
-						year = 10,
-						path = "",
-						mimeType = "",
-						bitrate = 10,
-						contentUri = "".toUri(),
-						artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
-						lrcPath = null
-					),
-					currentPosition = { 5L },
-					seekTo = {},
-					isPlaying = {false},
-					resume = {},
-					pause = {}
-				)
-			}
+	val context = LocalContext.current
+	SaelTheme {
+		Surface {
+			Player(
+				openFraction = { 0.0f },
+				modifier = Modifier,
+				track = Track(
+					id = 10,
+					title = "Title",
+					artist = "Artist",
+					album = "Album",
+					duration = 10,
+					trackNumber = 1,
+					year = 10,
+					path = "",
+					mimeType = "",
+					bitrate = 10,
+					contentUri = "".toUri(),
+					artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
+					lrcPath = null
+				),
+				currentPosition = { 5L },
+				seekTo = {},
+				isPlaying = {false},
+				resume = {},
+				pause = {}
+			)
 		}
 	}
 }

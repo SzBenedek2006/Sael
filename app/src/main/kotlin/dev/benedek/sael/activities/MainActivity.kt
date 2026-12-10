@@ -10,8 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.content.ContextCompat
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
@@ -19,7 +17,6 @@ import androidx.media3.session.SessionResult
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import dev.benedek.sael.services.PlaybackService
-import dev.benedek.sael.ui.LocalIsLandscape
 import dev.benedek.sael.ui.Main
 import dev.benedek.sael.ui.theme.SaelTheme
 import dev.benedek.sael.viewmodels.MainViewModel
@@ -64,15 +61,9 @@ class MainActivity : ComponentActivity() {
 		checkAndRequestPermissions()
 
 		setContent {
-			val windowInfo = LocalWindowInfo.current
-			val isLandscape = windowInfo.containerSize.width > windowInfo.containerSize.height
 
 			SaelTheme() {
-				CompositionLocalProvider(
-					LocalIsLandscape provides isLandscape,
-				) {
-					Main()
-				}
+				Main()
 			}
 		}
 	}
