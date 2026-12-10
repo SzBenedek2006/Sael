@@ -48,6 +48,7 @@ import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -120,15 +121,12 @@ fun bottomSheetExpandedRatio(
 	val miniStateHeight = windowInfo.containerSize.height - navbarHeightPx - playerHeightPx
 
 
-	return remember(scaffoldState, miniStateHeight) {
-		{
-			try {
-				val currentOffset = scaffoldState.sheetState.requireOffset()
-				(currentOffset / miniStateHeight).coerceIn(0f, 1f)
-			} catch (e: IllegalStateException) {
-				1f
-			}
-
+	return {
+		try {
+			val currentOffset = scaffoldState.sheetState.requireOffset()
+			(currentOffset / miniStateHeight).coerceIn(0f, 1f)
+		} catch (e: IllegalStateException) {
+			1f
 		}
 	}
 }
@@ -224,7 +222,7 @@ fun Main() {
 							viewModel::currentPositionMs,
 							bottomSheetState
 						)
-						Player(progress, Modifier, it)
+						Player(progress, Modifier, it, { viewModel.currentPositionMs })
 					}
 				}
 			},
@@ -355,7 +353,7 @@ fun PlayerSheet(
 }
 
 @Composable
-fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Track) {
+fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Track, currentPosition: () -> Long) {
 	val compositeLandscape = LocalIsLandscape.current
 	val isPortrait = !compositeLandscape
 
@@ -384,7 +382,26 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
                         .weight(0.5f)
                         .fillMaxWidth()
                         .padding(top = innerPadding),
-					track
+					track,
+					{ TitleArtist(Modifier.weight(1f), track) },
+					{
+						IconButton(
+							onClick = {/*TODO()*/ }
+						) {
+							Icon(Icons.Outlined.MoreVert, null)
+						}
+						IconButton(
+							onClick = {/*TODO()*/ }
+						) {
+							Icon(Icons.Outlined.Speed, null)
+						}
+						IconButton(
+							onClick = {/*TODO()*/ }
+						) {
+							Icon(Icons.Outlined.FavoriteBorder, null)
+						}
+					},
+					currentPosition
 				)
 			}
 		} else {
@@ -408,7 +425,26 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
                         .weight(2 / 3f)
                         .fillMaxHeight()
                         .padding(start = innerPadding),
-					track
+					track,
+					{ TitleArtist(Modifier.weight(1f), track) },
+					{
+						IconButton(
+							onClick = {/*TODO()*/ }
+						) {
+							Icon(Icons.Outlined.MoreVert, null)
+						}
+						IconButton(
+							onClick = {/*TODO()*/ }
+						) {
+							Icon(Icons.Outlined.Speed, null)
+						}
+						IconButton(
+							onClick = {/*TODO()*/ }
+						) {
+							Icon(Icons.Outlined.FavoriteBorder, null)
+						}
+					},
+					currentPosition
 				)
 			}
 		}
@@ -489,15 +525,11 @@ fun MiniPlayer(
 			}
 		}
 
-
 		val displayProgress =
 			if (track.duration > 0) (currentPosition().toFloat() / track.duration).coerceIn(
 				0f,
 				1f
 			) else 0f
-
-
-
 
 		FlatEdgeLinearProgressIndicator({ displayProgress }, Modifier.fillMaxWidth())
 	}
@@ -526,12 +558,13 @@ fun PlayerImage(modifier: Modifier = Modifier, artworkUri: String) {
 fun PlayerControls(
 	openFraction: () -> Float,
 	modifier: Modifier = Modifier,
-	track: Track
+	track: Track,
+	// TODO: Come up with better names
+	titleArtist: @Composable () -> Unit,
+	titleActions: @Composable () -> Unit,
+	currentPosition: () -> Long,
 ) {
-
 	val viewModel: MainViewModel = viewModel()
-
-
 	Column(
 		modifier,
 		Arrangement.Bottom,
@@ -546,23 +579,9 @@ fun PlayerControls(
 			Alignment.CenterHorizontally
 		) {
 			Row(Modifier.fillMaxWidth()) {
-				TitleArtist(Modifier.weight(1f), track)
+				titleArtist()
 				Row(Modifier, Arrangement.End) {
-					IconButton(
-						onClick = {/*TODO()*/ }
-					) {
-						Icon(Icons.Outlined.MoreVert, null)
-					}
-					IconButton(
-						onClick = {/*TODO()*/ }
-					) {
-						Icon(Icons.Outlined.Speed, null)
-					}
-					IconButton(
-						onClick = {/*TODO()*/ }
-					) {
-						Icon(Icons.Outlined.FavoriteBorder, null)
-					}
+					titleActions()
 				}
 
 			}
@@ -572,12 +591,11 @@ fun PlayerControls(
 				val state = rememberSliderState()
 
 				var dragProgress by remember { mutableFloatStateOf(Float.NaN) }
-				val currentPosition = viewModel.currentPositionMs
 
 				state.value = if (!dragProgress.isNaN()) {
 					dragProgress
 				} else {
-					if (track.duration > 0) (currentPosition.toFloat() / track.duration).coerceIn(
+					if (track.duration > 0) (currentPosition().toFloat() / track.duration).coerceIn(
 						0f,
 						1f
 					) else 0f
@@ -585,7 +603,7 @@ fun PlayerControls(
 
 				// Determine what text to show based on the drag state
 				val displayTimeMs = if (!dragProgress.isNaN()) {
-					(dragProgress * track.duration).toLong()
+					{ (dragProgress * track.duration).toLong() }
 				} else {
 					currentPosition
 				}
@@ -609,7 +627,7 @@ fun PlayerControls(
 					}
 				)
 				Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-					Text(formatDuration(displayTimeMs))
+					Text(formatDuration(displayTimeMs()))
 					Text(formatDuration(track.duration))
 				}
 			}
@@ -764,7 +782,8 @@ fun PlayerPreview() {
 					contentUri = "".toUri(),
 					artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
 					lrcPath = null
-				)
+				),
+				currentPosition = { 5L }
 			)
 		}
 	}
