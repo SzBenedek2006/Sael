@@ -224,7 +224,16 @@ fun Main() {
 							viewModel::currentPositionMs,
 							bottomSheetState
 						)
-						Player(progress, Modifier, it, { viewModel.currentPositionMs })
+						Player(
+							progress,
+							Modifier,
+							it,
+							{ viewModel.currentPositionMs },
+							viewModel::seekTo,
+							viewModel::isPlaying,
+							viewModel::resume,
+							viewModel::pause
+						)
 					}
 				}
 			},
@@ -344,7 +353,16 @@ fun PlayerSheet(
 }
 
 @Composable
-fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Track, currentPosition: () -> Long) {
+fun Player(
+	openFraction: () -> Float,
+	modifier: Modifier = Modifier,
+	track: Track,
+	currentPosition: () -> Long,
+	seekTo: (positionMs: Long) -> Unit,
+	isPlaying: () -> Boolean,
+	resume: () -> Unit,
+	pause: () -> Unit
+) {
 	val compositeLandscape = LocalIsLandscape.current
 	val isPortrait = !compositeLandscape
 
@@ -364,6 +382,10 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
 			openFraction,
 			controlsModifier,
 			track,
+			seekTo,
+			isPlaying,
+			pause,
+			resume,
 			{ TitleArtist(Modifier.weight(1f), track) },
 			{
 				IconButton(
@@ -537,12 +559,15 @@ fun PlayerControls(
 	openFraction: () -> Float,
 	modifier: Modifier = Modifier,
 	track: Track,
+	seekTo: (positionMs: Long) -> Unit,
+	isPlaying: () -> Boolean,
+	pause: () -> Unit,
+	resume: () -> Unit,
 	// TODO: Come up with better names
 	titleArtist: @Composable RowScope.() -> Unit,
 	titleActions: @Composable RowScope.() -> Unit,
 	currentPosition: () -> Long,
 ) {
-	val viewModel: MainViewModel = viewModel()
 	Column(
 		modifier,
 		Arrangement.Bottom,
@@ -564,7 +589,7 @@ fun PlayerControls(
 
 			}
 
-			PlayerSeekBar(track.duration, currentPosition, viewModel::seekTo)
+			PlayerSeekBar(track.duration, currentPosition, seekTo)
 
 			Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
 				IconButton(
@@ -578,14 +603,14 @@ fun PlayerControls(
 				}
 				IconButton(
 					onClick = {
-						if (viewModel.isPlaying) viewModel.pause()
-						else viewModel.resume()
+						if (isPlaying()) pause()
+						else resume()
 					},
 					modifier = Modifier
                         .padding(6.dp)
                         .size(72.dp)
 				) {
-					if (viewModel.isPlaying)
+					if (isPlaying())
 						Icon(Icons.Outlined.Pause, null, Modifier.fillMaxSize())
 					else
 						Icon(Icons.Outlined.PlayArrow, null, Modifier.fillMaxSize())
@@ -747,11 +772,11 @@ fun MiniPlayerPreview() {
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES, widthDp = 620, heightDp = 380)
 @Composable
 fun PlayerPreview() {
-	CompositionLocalProvider(LocalIsLandscape provides true) {
+	val windowSize = LocalWindowInfo.current.containerSize
+	CompositionLocalProvider(LocalIsLandscape provides (windowSize.width > windowSize.height)) {
 		val context = LocalContext.current
 		SaelTheme {
 			Surface {
-				Text(LocalIsLandscape.current.toString())
 				Player(
 					openFraction = { 0.0f },
 					modifier = Modifier,
@@ -770,7 +795,11 @@ fun PlayerPreview() {
 						artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
 						lrcPath = null
 					),
-					currentPosition = { 5L }
+					currentPosition = { 5L },
+					seekTo = {},
+					isPlaying = {false},
+					resume = {},
+					pause = {}
 				)
 			}
 		}
