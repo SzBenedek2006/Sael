@@ -586,51 +586,8 @@ fun PlayerControls(
 
 			}
 
-			Column(Modifier.fillMaxWidth()) {
+			PlayerSeekBar(track.duration, currentPosition, viewModel::seekTo)
 
-				val state = rememberSliderState()
-
-				var dragProgress by remember { mutableFloatStateOf(Float.NaN) }
-
-				state.value = if (!dragProgress.isNaN()) {
-					dragProgress
-				} else {
-					if (track.duration > 0) (currentPosition().toFloat() / track.duration).coerceIn(
-						0f,
-						1f
-					) else 0f
-				}
-
-				// Determine what text to show based on the drag state
-				val displayTimeMs = if (!dragProgress.isNaN()) {
-					{ (dragProgress * track.duration).toLong() }
-				} else {
-					currentPosition
-				}
-
-
-				Slider(
-					state = state,
-					onValueChange = { newValue ->
-						dragProgress = newValue
-					},
-					onValueChangeFinished = {
-						val seekTarget = (dragProgress * track.duration).toLong()
-						viewModel.seekTo(seekTarget)
-						dragProgress = Float.NaN
-					},
-					track = { sliderState ->
-						SliderDefaults.Track(
-							sliderState,
-							drawStopIndicator = null
-						)
-					}
-				)
-				Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-					Text(formatDuration(displayTimeMs()))
-					Text(formatDuration(track.duration))
-				}
-			}
 			Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
 				IconButton(
 					onClick = {/*TODO()*/ },
@@ -679,6 +636,57 @@ fun PlayerControls(
 			) {
 				Icon(Icons.Outlined.Lyrics, null)
 			}
+		}
+	}
+}
+
+@Composable
+fun PlayerSeekBar(
+	duration: Long,
+	currentPosition: () -> Long,
+	seekTo: (positionMs: Long) -> Unit
+) {
+	Column(Modifier.fillMaxWidth()) {
+		val state = rememberSliderState()
+		var dragProgress by remember { mutableFloatStateOf(Float.NaN) }
+
+		state.value = if (!dragProgress.isNaN()) {
+			dragProgress
+		} else {
+			if (duration > 0) (currentPosition().toFloat() / duration).coerceIn(
+				0f,
+				1f
+			) else 0f
+		}
+
+		// Determine what text to show based on the drag state
+		val displayTimeMs = if (!dragProgress.isNaN()) {
+			{ (dragProgress * duration).toLong() }
+		} else {
+			currentPosition
+		}
+
+
+		Slider(
+			state = state,
+			onValueChange = { newValue ->
+				dragProgress = newValue
+			},
+			onValueChangeFinished = {
+				val seekTarget = (dragProgress * duration).toLong()
+				seekTo(seekTarget)
+				dragProgress = Float.NaN
+			},
+			track = { sliderState ->
+				SliderDefaults.Track(
+					sliderState,
+					drawStopIndicator = null
+				)
+			}
+		)
+		Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+			Text(formatDuration(displayTimeMs()))
+			Text(formatDuration(duration))
 		}
 	}
 }
