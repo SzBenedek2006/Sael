@@ -591,40 +591,12 @@ fun PlayerDeck(
 
 			PlayerSeekBar(track.duration, currentPosition, seekTo)
 
-			Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-				IconButton(
-					onClick = {/*TODO()*/ },
-					modifier = Modifier
-                        .padding(6.dp)
-                        .size(48.dp),
-					enabled = openFraction() < 0.8f
-				) {
-					Icon(Icons.Rounded.SkipPrevious, null, Modifier.fillMaxSize())
-				}
-				IconButton(
-					onClick = {
-						if (isPlaying()) pause()
-						else resume()
-					},
-					modifier = Modifier
-                        .padding(6.dp)
-                        .size(72.dp)
-				) {
-					if (isPlaying())
-						Icon(Icons.Outlined.Pause, null, Modifier.fillMaxSize())
-					else
-						Icon(Icons.Outlined.PlayArrow, null, Modifier.fillMaxSize())
-				}
-				IconButton(
-					onClick = {/*TODO()*/ },
-					modifier = Modifier
-                        .padding(6.dp)
-                        .size(48.dp),
-					enabled = openFraction() < 0.8f
-				) {
-					Icon(Icons.Rounded.SkipNext, null, Modifier.fillMaxSize())
-				}
-			}
+			PlayerControls(
+				isPlaying,
+				pause,
+				resume,
+				openFraction
+			)
 		}
 
 
@@ -641,6 +613,50 @@ fun PlayerDeck(
 			}
 		}
 	}
+}
+
+@Composable
+fun PlayerControls(
+	isPlaying: () -> Boolean,
+	pause: () -> Unit,
+	resume: () -> Unit,
+	openFraction: () -> Float,
+) {
+	Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+		IconButton(
+			onClick = {/*TODO()*/ },
+			modifier = Modifier
+				.padding(6.dp)
+				.size(48.dp),
+			enabled = openFraction() < 0.8f
+		) {
+			Icon(Icons.Rounded.SkipPrevious, null, Modifier.fillMaxSize())
+		}
+		IconButton(
+			onClick = {
+				if (isPlaying()) pause()
+				else resume()
+			},
+			modifier = Modifier
+				.padding(6.dp)
+				.size(72.dp)
+		) {
+			if (isPlaying())
+				Icon(Icons.Outlined.Pause, null, Modifier.fillMaxSize())
+			else
+				Icon(Icons.Outlined.PlayArrow, null, Modifier.fillMaxSize())
+		}
+		IconButton(
+			onClick = {/*TODO()*/ },
+			modifier = Modifier
+				.padding(6.dp)
+				.size(48.dp),
+			enabled = openFraction() < 0.8f
+		) {
+			Icon(Icons.Rounded.SkipNext, null, Modifier.fillMaxSize())
+		}
+	}
+
 }
 
 @Composable
