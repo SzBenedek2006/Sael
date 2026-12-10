@@ -236,7 +236,19 @@ fun Main() {
 			},
 			sheetMaxWidth = Float.POSITIVE_INFINITY.dp
 		) { paddingValues ->
-			TrackList(paddingValues, tracks, { track -> viewModel.playTrack(track) }, {/*TODO*/ })
+			Surface {
+				LazyColumn(
+					modifier = Modifier
+						.fillMaxSize()
+						.padding(paddingValues),
+					verticalArrangement = Arrangement.Top,
+					horizontalAlignment = Alignment.CenterHorizontally
+				) {
+					items(tracks) { track: Track ->
+						TrackListItem(track, { viewModel.playTrack(track) }, {/*TODO*/ })
+					}
+				}
+			}
 		}
 
 		NavigationBar(
@@ -256,29 +268,6 @@ fun Main() {
 				selected = true,
 				onClick = {}
 			)
-		}
-	}
-}
-
-@Composable
-fun TrackList(
-	paddingValues: PaddingValues,
-	trackList: List<Track>,
-	onItemClick: (Track) -> Unit,
-	onFavoriteClick: (Track) -> Unit
-) {
-
-	Surface {
-		LazyColumn(
-			modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-			verticalArrangement = Arrangement.Top,
-			horizontalAlignment = Alignment.CenterHorizontally
-		) {
-			items(trackList) { track: Track ->
-				TrackListItem(track, { onItemClick(track) }, {/*TODO*/ })
-			}
 		}
 	}
 }
