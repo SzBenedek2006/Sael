@@ -85,41 +85,6 @@ object MiniPlayerDimensions {
 }
 
 @Composable
-fun TrackListItem(track: Track, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
-	Column(
-		Modifier
-			.fillMaxWidth()
-			.clickable(onClick = onClick)
-	) {
-		Row(
-			Modifier.fillMaxWidth(),
-			Arrangement.SpaceBetween,
-			Alignment.CenterVertically
-		) {
-
-			AsyncImage(
-				track.artworkUri,
-				"Cover",
-				Modifier.size(MiniPlayerDimensions.height)
-			)
-
-			TitleArtist(
-				Modifier
-					.weight(1f)
-					.padding(start = 12.dp), track
-			)
-			IconButton(
-				onFavoriteClick
-			) {
-				Icon(Icons.Outlined.FavoriteBorder, null)
-			}
-
-		}
-		// FlatEdgeLinearProgressIndicator({0.5f}, Modifier.fillMaxWidth())
-	}
-}
-
-@Composable
 fun PlayerSheet(
 	openFraction: () -> Float,
 	modifier: Modifier = Modifier,
