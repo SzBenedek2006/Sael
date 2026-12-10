@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -769,30 +770,32 @@ fun MiniPlayerPreview() {
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES, widthDp = 620, heightDp = 380)
 @Composable
 fun PlayerPreview() {
-	val context = LocalContext.current
-	SaelTheme {
-		Surface {
-			Text(LocalIsLandscape.current.toString())
-			Player(
-				openFraction = { 0.0f },
-				modifier = Modifier,
-				track = Track(
-					id = 10,
-					title = "Title",
-					artist = "Artist",
-					album = "Album",
-					duration = 10,
-					trackNumber = 1,
-					year = 10,
-					path = "",
-					mimeType = "",
-					bitrate = 10,
-					contentUri = "".toUri(),
-					artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
-					lrcPath = null
-				),
-				currentPosition = { 5L }
-			)
+	CompositionLocalProvider(LocalIsLandscape provides true) {
+		val context = LocalContext.current
+		SaelTheme {
+			Surface {
+				Text(LocalIsLandscape.current.toString())
+				Player(
+					openFraction = { 0.0f },
+					modifier = Modifier,
+					track = Track(
+						id = 10,
+						title = "Title",
+						artist = "Artist",
+						album = "Album",
+						duration = 10,
+						trackNumber = 1,
+						year = 10,
+						path = "",
+						mimeType = "",
+						bitrate = 10,
+						contentUri = "".toUri(),
+						artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
+						lrcPath = null
+					),
+					currentPosition = { 5L }
+				)
+			}
 		}
 	}
 }
