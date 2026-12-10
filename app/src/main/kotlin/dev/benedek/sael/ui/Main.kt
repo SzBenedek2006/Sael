@@ -735,7 +735,7 @@ fun TitleArtist(modifier: Modifier = Modifier, track: Track) {
 
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-fun MainPreview() {
+private fun MainPreview() {
 	SaelTheme {
 		Main()
 	}
@@ -744,7 +744,7 @@ fun MainPreview() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-fun MiniPlayerPreview() {
+private fun MiniPlayerPreview() {
 	SaelTheme {
 		Surface {
 			MiniPlayer(
@@ -785,7 +785,7 @@ fun MiniPlayerPreview() {
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES, widthDp = 620, heightDp = 380)
 @Composable
-fun PlayerPreview() {
+private fun PlayerPreview() {
 	val windowSize = LocalWindowInfo.current.containerSize
 	CompositionLocalProvider(LocalIsLandscape provides (windowSize.width > windowSize.height)) {
 		val context = LocalContext.current
