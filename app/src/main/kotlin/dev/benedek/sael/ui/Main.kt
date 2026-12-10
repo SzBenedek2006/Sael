@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Album
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -228,7 +229,17 @@ fun Main() {
 					)
 				},
 				selected = true,
-				onClick = {}
+				onClick = {/*TODO*/}
+			)
+			NavigationBarItem(
+				icon = {
+					Icon(
+						Icons.Outlined.Album,
+						contentDescription = "Music Library"
+					)
+				},
+				selected = true,
+				onClick = {/*TODO*/}
 			)
 		}
 	}
