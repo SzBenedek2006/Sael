@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -350,6 +351,41 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
 	val outerPadding = 24.dp
 	val innerPadding = 16.dp
 
+	@Composable
+	fun content(
+		imageModifier: Modifier,
+		controlsModifier: Modifier
+	) {
+		PlayerImage(
+			imageModifier,
+			track.artworkUri.toString()
+		)
+		PlayerControls(
+			openFraction,
+			controlsModifier,
+			track,
+			{ TitleArtist(Modifier.weight(1f), track) },
+			{
+				IconButton(
+					onClick = {/*TODO()*/ }
+				) {
+					Icon(Icons.Outlined.MoreVert, null)
+				}
+				IconButton(
+					onClick = {/*TODO()*/ }
+				) {
+					Icon(Icons.Outlined.Speed, null)
+				}
+				IconButton(
+					onClick = {/*TODO()*/ }
+				) {
+					Icon(Icons.Outlined.FavoriteBorder, null)
+				}
+			},
+			currentPosition
+		)
+	}
+
 	Box(modifier.fillMaxSize()) {
 		if (isPortrait) {
 			Column(
@@ -359,39 +395,15 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
                     .safeDrawingPadding()
                     .alpha((1 - openFraction()).pow(2))
 			) {
-				PlayerImage(
+				content(
 					Modifier
-                        .weight(0.5f)
-                        .fillMaxWidth()
-                        .padding(bottom = innerPadding),
-					track.artworkUri.toString()
-				)
-				PlayerControls(
-					openFraction,
+						.weight(0.5f)
+						.fillMaxWidth()
+						.padding(bottom = innerPadding),
 					Modifier
-                        .weight(0.5f)
-                        .fillMaxWidth()
-                        .padding(top = innerPadding),
-					track,
-					{ TitleArtist(Modifier.weight(1f), track) },
-					{
-						IconButton(
-							onClick = {/*TODO()*/ }
-						) {
-							Icon(Icons.Outlined.MoreVert, null)
-						}
-						IconButton(
-							onClick = {/*TODO()*/ }
-						) {
-							Icon(Icons.Outlined.Speed, null)
-						}
-						IconButton(
-							onClick = {/*TODO()*/ }
-						) {
-							Icon(Icons.Outlined.FavoriteBorder, null)
-						}
-					},
-					currentPosition
+						.weight(0.5f)
+						.fillMaxWidth()
+						.padding(top = innerPadding),
 				)
 			}
 		} else {
@@ -402,39 +414,15 @@ fun Player(openFraction: () -> Float, modifier: Modifier = Modifier, track: Trac
                     .safeDrawingPadding()
                     .alpha((1 - openFraction()).pow(2))
 			) {
-				PlayerImage(
+				content(
 					Modifier
-                        .weight(1 / 3f)
-                        .fillMaxHeight()
-                        .padding(end = innerPadding),
-					track.artworkUri.toString()
-				)
-				PlayerControls(
-					openFraction,
+						.weight(1 / 3f)
+						.fillMaxHeight()
+						.padding(end = innerPadding),
 					Modifier
-                        .weight(2 / 3f)
-                        .fillMaxHeight()
-                        .padding(start = innerPadding),
-					track,
-					{ TitleArtist(Modifier.weight(1f), track) },
-					{
-						IconButton(
-							onClick = {/*TODO()*/ }
-						) {
-							Icon(Icons.Outlined.MoreVert, null)
-						}
-						IconButton(
-							onClick = {/*TODO()*/ }
-						) {
-							Icon(Icons.Outlined.Speed, null)
-						}
-						IconButton(
-							onClick = {/*TODO()*/ }
-						) {
-							Icon(Icons.Outlined.FavoriteBorder, null)
-						}
-					},
-					currentPosition
+						.weight(2 / 3f)
+						.fillMaxHeight()
+						.padding(start = innerPadding),
 				)
 			}
 		}
@@ -550,8 +538,8 @@ fun PlayerControls(
 	modifier: Modifier = Modifier,
 	track: Track,
 	// TODO: Come up with better names
-	titleArtist: @Composable () -> Unit,
-	titleActions: @Composable () -> Unit,
+	titleArtist: @Composable RowScope.() -> Unit,
+	titleActions: @Composable RowScope.() -> Unit,
 	currentPosition: () -> Long,
 ) {
 	val viewModel: MainViewModel = viewModel()
