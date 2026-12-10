@@ -378,7 +378,7 @@ fun Player(
 			imageModifier,
 			track.artworkUri.toString()
 		)
-		PlayerControls(
+		PlayerDeck(
 			openFraction,
 			controlsModifier,
 			track,
@@ -555,7 +555,7 @@ fun PlayerImage(modifier: Modifier = Modifier, artworkUri: String) {
 }
 
 @Composable
-fun PlayerControls(
+fun PlayerDeck(
 	openFraction: () -> Float,
 	modifier: Modifier = Modifier,
 	track: Track,
