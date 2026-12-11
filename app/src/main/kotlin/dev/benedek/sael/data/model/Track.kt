@@ -2,6 +2,9 @@ package dev.benedek.sael.data.model
 
 import android.net.Uri
 
+/**
+ * Somewhat based on context.contentResolver.query in MediaStoreTrackDataSource
+ */
 data class Track(
 	val id: Long,
 	val title: String?,
