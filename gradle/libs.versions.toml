@@ -10,6 +10,7 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 activityCompose = "1.13.0"
 composeAdaptive = "1.3.0"
+navigation3 = "1.2.2"
 materialIconsCore = "1.7.8"
 materialIconsCoreAndroid = "1.7.8"
 materialIconsCoreDesktop = "1.7.8"
@@ -50,6 +51,8 @@ media3-decoder = { group = "androidx.media3", name = "media3-decoder", version.r
 viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "viewModel" }
 coil3-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil3" }
 advanced-bottomsheet-material3 = { group = "io.morfly.compose", name = "advanced-bottomsheet-material3", version.ref = "advancedBottomsheet" }
+androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
+androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
