@@ -152,7 +152,7 @@ fun Player(
 			isPlaying,
 			pause,
 			resume,
-			{ TitleArtist(Modifier.weight(1f), track) },
+			{ TitleArtist(track.title ?: "", track.artist ?: "", Modifier.weight(1f)) },
 			{
 				IconButton(
 					onClick = {/*TODO()*/ }
@@ -253,9 +253,11 @@ fun MiniPlayer(
 				Modifier.size(MiniPlayerDimensions.height - ProgressIndicatorDefaults.LinearTrackStopIndicatorSize)
 			)
 			TitleArtist(
+				track.title ?: "",
+				track.artist ?: "",
 				Modifier
 					.weight(1f)
-					.padding(start = 12.dp), track
+					.padding(start = 12.dp)
 			)
 			IconButton(
 				{ Toast.makeText(context, "click", Toast.LENGTH_SHORT).show() },
@@ -478,21 +480,21 @@ fun PlayerSeekBar(
 
 
 @Composable
-fun TitleArtist(modifier: Modifier = Modifier, track: Track) {
+fun TitleArtist(title: String, artist: String, modifier: Modifier = Modifier) {
 	Column(
 		verticalArrangement = Arrangement.Center,
 		modifier = modifier
 	) {
 		var typography = MaterialTheme.typography.bodyLarge
 		Text(
-			text = track.title ?: "",
+			text = title ?: "",
 			style = typography,
 			fontWeight = FontWeight.Bold,
 
 			)
 		typography = MaterialTheme.typography.bodySmall
 		Text(
-			text = track.artist ?: "",
+			text = artist ?: "",
 			style = typography,
 			fontWeight = typography.fontWeight,
 			color = LocalContentColor.current.copy(0.7f)
