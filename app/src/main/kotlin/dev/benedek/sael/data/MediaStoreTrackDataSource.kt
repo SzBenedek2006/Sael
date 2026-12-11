@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.net.toUri
+import dev.benedek.sael.data.model.Album
 import dev.benedek.sael.data.model.Track
 import java.io.File
 
@@ -84,5 +85,29 @@ class MediaStoreTrackDataSource(
 		}
 
 		return result
+	}
+
+	// TODO: refine
+	fun getAlbums(tracks: List<Track>): List<Album> {
+		return tracks
+			.groupBy { ContentUris.parseId(it.artworkUri) }
+			.map { [albumId, albumTracks] ->
+				val first = albumTracks.first()
+
+				Album(
+					id = albumId,
+					title = first.album,
+					artist = first.artist,
+					duration = albumTracks.sumOf { it.duration },
+					year = albumTracks
+						.firstOrNull { it.year > 0 }
+						?.year
+						?.toLong() ?: 0L,
+					artworkUri = first.artworkUri,
+					path = first.path,
+					tracks = albumTracks
+				)
+			}
+			.sortedBy { it.title.orEmpty().lowercase() }
 	}
 }
