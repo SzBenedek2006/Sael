@@ -477,7 +477,7 @@ fun PlayerSeekBar(
 	}
 }
 
-
+// TODO: Accept null for text, and display differently than empty string would
 @Composable
 fun ColumnCard(title: String, description: String, modifier: Modifier = Modifier) {
 	Column(
