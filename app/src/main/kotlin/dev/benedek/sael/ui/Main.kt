@@ -69,6 +69,10 @@ import androidx.compose.ui.util.lerp
 import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import coil3.compose.AsyncImage
 import dev.benedek.sael.data.model.Album
 import dev.benedek.sael.data.model.Track
@@ -82,6 +86,7 @@ import io.morfly.compose.bottomsheet.material3.BottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetState
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import kotlin.math.pow
 
 
@@ -114,6 +119,11 @@ fun getCurrentSheetCornerRadius(progress: () -> Float): Dp {
 	return lerp(0.dp, MiniPlayerDimensions.cornerRadius, progress().pow(1 / 4f))
 }
 
+@Serializable
+private data object AlbumsKey : NavKey
+
+@Serializable
+private data class AlbumDetailKey(val albumId: String) : NavKey
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -180,6 +190,7 @@ fun Main() {
 		modifier = Modifier.fillMaxSize()
 	) {
 		val pagerState = rememberPagerState { 2 }
+		val albumsBackStack = rememberNavBackStack(AlbumsKey)
 
 		BottomSheetScaffold(
 			scaffoldState = scaffoldState,
@@ -233,7 +244,6 @@ fun Main() {
 						.fillMaxSize()
 						.padding(paddingValues)
 				) { page ->
-					var selectedAlbum by remember { mutableStateOf<Album?>(null) }
 
 					when (page) {
 						//Tracks
@@ -258,29 +268,49 @@ fun Main() {
 						}
 						//Albums
 						1 -> {
-							if (selectedAlbum == null) {
-								LazyColumn(
-									modifier = Modifier
-										.fillMaxSize(),
-									verticalArrangement = Arrangement.Top,
-									horizontalAlignment = Alignment.CenterHorizontally
-								) {
-									items(albums) { album: Album ->
-										MusicItemCard(
-											album.artworkUri.toString(),
-											album.title ?: "",
-											album.artist ?: "",
-											{ selectedAlbum = album }, // TODO: make album page
-											{}
-										)
-										Log.d("debug", album.toString())
+							NavDisplay(
+								backStack = albumsBackStack,
+								onBack = {
+									// maybe fixes 2 album opens due to rapic click?
+									if(albumsBackStack.size > 1)
+										albumsBackStack.removeLastOrNull()
+								},
+								modifier = Modifier.fillMaxSize(),
+								entryProvider = entryProvider {
+									entry<AlbumsKey> {
+										LazyColumn(
+											modifier = Modifier
+												.fillMaxSize(),
+											verticalArrangement = Arrangement.Top,
+											horizontalAlignment = Alignment.CenterHorizontally
+										) {
+											items(albums) { album: Album ->
+												MusicItemCard(
+													album.artworkUri.toString(),
+													album.title ?: "",
+													album.artist ?: "",
+													{
+														if (albumsBackStack.lastOrNull() == AlbumsKey) {
+															albumsBackStack.add(AlbumDetailKey(album.id.toString()))
+														}
+													}, // TODO: make album page
+													{}
+												)
+												Log.d("debug", album.toString())
+											}
+										}
+									}
+									entry<AlbumDetailKey> { key ->
+										albums.find { it.id.toString() == key.albumId }?.let { album ->
+											AlbumPage(album, viewModel::playTrack) {
+												if (albumsBackStack.size > 1) albumsBackStack.removeLastOrNull()
+											}
+										}
+
 									}
 								}
-							} else {
-								AlbumPage(selectedAlbum!!, viewModel::playTrack) {
-									selectedAlbum = null
-								}
-							}
+							)
+
 						}
 					}
 				}
