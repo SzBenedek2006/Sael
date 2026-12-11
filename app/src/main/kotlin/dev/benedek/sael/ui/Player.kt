@@ -2,7 +2,6 @@
 
 package dev.benedek.sael.ui
 
-import android.content.ContentResolver
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -66,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
-import dev.benedek.sael.R
 import dev.benedek.sael.data.model.Track
 import dev.benedek.sael.ui.reusable.FlatEdgeLinearProgressIndicator
 import dev.benedek.sael.ui.reusable.TEST_ARTWORK_URI
@@ -153,7 +151,7 @@ fun Player(
 			isPlaying,
 			pause,
 			resume,
-			{ TitleArtist(track.title ?: "", track.artist ?: "", Modifier.weight(1f)) },
+			{ ColumnCard(track.title ?: "", track.artist ?: "", Modifier.weight(1f)) },
 			{
 				IconButton(
 					onClick = {/*TODO()*/ }
@@ -253,7 +251,7 @@ fun MiniPlayer(
 				null,
 				Modifier.size(MiniPlayerDimensions.height - ProgressIndicatorDefaults.LinearTrackStopIndicatorSize)
 			)
-			TitleArtist(
+			ColumnCard(
 				track.title ?: "",
 				track.artist ?: "",
 				Modifier
@@ -481,21 +479,20 @@ fun PlayerSeekBar(
 
 
 @Composable
-fun TitleArtist(title: String, artist: String, modifier: Modifier = Modifier) {
+fun ColumnCard(title: String, description: String, modifier: Modifier = Modifier) {
 	Column(
 		verticalArrangement = Arrangement.Center,
 		modifier = modifier
 	) {
 		var typography = MaterialTheme.typography.bodyLarge
 		Text(
-			text = title ?: "",
+			text = title,
 			style = typography,
-			fontWeight = FontWeight.Bold,
-
+			fontWeight = FontWeight.Bold
 			)
 		typography = MaterialTheme.typography.bodySmall
 		Text(
-			text = artist ?: "",
+			text = description,
 			style = typography,
 			fontWeight = typography.fontWeight,
 			color = LocalContentColor.current.copy(0.7f)
