@@ -22,10 +22,11 @@ import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
 	public var track by mutableStateOf<Track?>(null)
-	private val _tracks =
-		MutableStateFlow<List<Track>>(emptyList())
+	private val _tracks = MutableStateFlow<List<Track>>(emptyList())
 
 	val tracks = _tracks.asStateFlow()
+
+	private val _albums = MutableStateFlow<List<Album>>(emptyList())
 	var mediaController: MediaController? = null
 
 	fun attachController(controller: MediaController?) {
