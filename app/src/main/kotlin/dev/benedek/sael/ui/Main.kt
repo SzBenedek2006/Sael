@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,10 +20,16 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.outlined.Album
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -362,13 +369,43 @@ fun AlbumPage(album: Album, playTrack: (Track) -> Unit, onBack: () -> Unit) {
 						},
 					contentScale = ContentScale.FillWidth
 				)
-				Column(
-					Modifier.fillMaxWidth(),
-					Arrangement.Center,
-					Alignment.CenterHorizontally
+				// Actions and title
+				Row(
+					Modifier.padding(16.dp),
+					horizontalArrangement = Arrangement.Center,
+					verticalAlignment = Alignment.CenterVertically
 				) {
-					Text(album.title ?: "", textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineLarge)
-					Text(album.artist ?: "", textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+					IconButton({/*FIXME*/}) {
+						val isFavourite = false /*FIXME*/
+						if (isFavourite) {
+							Icon(Icons.Default.Favorite, null /*FIXME*/)
+						} else {
+							Icon(Icons.Default.FavoriteBorder, null /*FIXME*/)
+						}
+					}
+					Spacer(Modifier.size(48.dp))
+					Column(
+						Modifier.weight(1f),
+						Arrangement.Center,
+						Alignment.CenterHorizontally
+					) {
+						Text(
+							album.title ?: "",
+							textAlign = TextAlign.Center,
+							style = MaterialTheme.typography.headlineMedium
+						)
+						Text(
+							album.artist ?: "",
+							textAlign = TextAlign.Center,
+							style = MaterialTheme.typography.bodyMedium
+						)
+					}
+					IconButton({/*FIXME*/}) {
+						Icon(Icons.Outlined.Shuffle, null /*FIXME*/)
+					}
+					FilledTonalIconButton({/*FIXME*/}) {
+						Icon(Icons.Outlined.PlayArrow, null /*FIXME*/, Modifier.size(48.dp))
+					}
 				}
 			}
 		}
