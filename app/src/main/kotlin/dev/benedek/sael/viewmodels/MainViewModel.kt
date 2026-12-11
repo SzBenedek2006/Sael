@@ -12,6 +12,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import dev.benedek.sael.data.MediaStoreTrackDataSource
+import dev.benedek.sael.data.model.Album
 import dev.benedek.sael.data.model.Track
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -21,12 +22,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainViewModel : ViewModel() {
-	public var track by mutableStateOf<Track?>(null)
+	var track by mutableStateOf<Track?>(null)
 	private val _tracks = MutableStateFlow<List<Track>>(emptyList())
 
 	val tracks = _tracks.asStateFlow()
 
 	private val _albums = MutableStateFlow<List<Album>>(emptyList())
+	val albums = _albums.asStateFlow()
 	var mediaController: MediaController? = null
 
 	fun attachController(controller: MediaController?) {
@@ -65,8 +67,8 @@ class MainViewModel : ViewModel() {
 			val dataSource =
 				MediaStoreTrackDataSource(context)
 
-			_tracks.value =
-				dataSource.loadTracks()
+			_tracks.value = dataSource.loadTracks()
+			_albums.value = dataSource.getAlbums(_tracks.value)
 
 			Log.i(
 				"MainViewModel",
