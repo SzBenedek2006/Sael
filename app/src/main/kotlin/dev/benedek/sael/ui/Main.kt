@@ -7,8 +7,11 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +41,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +61,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextAlign
@@ -85,6 +90,7 @@ import io.morfly.compose.bottomsheet.material3.BottomSheetScaffold
 import io.morfly.compose.bottomsheet.material3.BottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetState
+import io.morfly.compose.bottomsheet.material3.sheetVisibleHeightDp
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlin.math.pow
@@ -237,12 +243,27 @@ fun Main() {
 			},
 			sheetMaxWidth = Float.POSITIVE_INFINITY.dp
 		) { paddingValues ->
+			val layoutDirection = LocalLayoutDirection.current
+			val bottomPadding by remember(navigationBarHeight, bottomWindowInset) {
+				derivedStateOf {
+					maxOf(
+						bottomSheetState.sheetVisibleHeightDp,
+						navigationBarHeight + bottomWindowInset
+					)
+				}
+			}
+
+			val contentPadding = PaddingValues(
+				start = paddingValues.calculateStartPadding(layoutDirection),
+				top = paddingValues.calculateTopPadding(),
+				end = paddingValues.calculateEndPadding(layoutDirection),
+				bottom = bottomPadding
+			)
 			Surface {
 				HorizontalPager(
 					state = pagerState,
 					modifier = Modifier
 						.fillMaxSize()
-						.padding(paddingValues)
 				) { page ->
 
 					when (page) {
@@ -252,7 +273,8 @@ fun Main() {
 								modifier = Modifier
 									.fillMaxSize(),
 								verticalArrangement = Arrangement.Top,
-								horizontalAlignment = Alignment.CenterHorizontally
+								horizontalAlignment = Alignment.CenterHorizontally,
+								contentPadding = contentPadding
 							) {
 								items(tracks) { track: Track ->
 									MusicItemCard(
@@ -282,7 +304,8 @@ fun Main() {
 											modifier = Modifier
 												.fillMaxSize(),
 											verticalArrangement = Arrangement.Top,
-											horizontalAlignment = Alignment.CenterHorizontally
+											horizontalAlignment = Alignment.CenterHorizontally,
+											contentPadding = contentPadding
 										) {
 											items(albums) { album: Album ->
 												MusicItemCard(
@@ -302,9 +325,14 @@ fun Main() {
 									}
 									entry<AlbumDetailKey> { key ->
 										albums.find { it.id.toString() == key.albumId }?.let { album ->
-											AlbumPage(album, viewModel::playTrack) {
-												if (albumsBackStack.size > 1) albumsBackStack.removeLastOrNull()
-											}
+											AlbumPage(
+												album = album,
+												playTrack = viewModel::playTrack,
+												onBack = {
+													if (albumsBackStack.size > 1) albumsBackStack.removeLastOrNull()
+												},
+												contentPaddingValues = contentPadding
+											)
 										}
 
 									}
@@ -349,13 +377,14 @@ fun Main() {
 }
 
 @Composable
-fun AlbumPage(album: Album, playTrack: (Track) -> Unit, onBack: () -> Unit) {
+fun AlbumPage(album: Album, playTrack: (Track) -> Unit, onBack: () -> Unit, contentPaddingValues: PaddingValues = PaddingValues.Zero) {
 	// Tracklist
 	LazyColumn(
 		modifier = Modifier
 			.fillMaxSize(),
 		verticalArrangement = Arrangement.Top,
-		horizontalAlignment = Alignment.CenterHorizontally
+		horizontalAlignment = Alignment.CenterHorizontally,
+		contentPadding = contentPaddingValues
 	) {
 		item {
 			// Header
