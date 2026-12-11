@@ -69,6 +69,7 @@ import coil3.compose.AsyncImage
 import dev.benedek.sael.R
 import dev.benedek.sael.data.model.Track
 import dev.benedek.sael.ui.reusable.FlatEdgeLinearProgressIndicator
+import dev.benedek.sael.ui.reusable.TEST_ARTWORK_URI
 import dev.benedek.sael.ui.reusable.isPortrait
 import dev.benedek.sael.ui.theme.SaelTheme
 import dev.benedek.sael.utils.formatDuration
@@ -523,7 +524,7 @@ private fun MiniPlayerPreview() {
 					mimeType = "",
 					bitrate = 10,
 					contentUri = "".toUri(),
-					artworkUri = "".toUri(),
+					artworkUri = TEST_ARTWORK_URI.toUri(),
 					lrcPath = null
 				),
 				isPlaying = { true },
@@ -565,7 +566,7 @@ private fun PlayerPreview() {
 					mimeType = "",
 					bitrate = 10,
 					contentUri = "".toUri(),
-					artworkUri = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.drawable.test}".toUri(),
+					artworkUri = TEST_ARTWORK_URI.toUri(),
 					lrcPath = null
 				),
 				currentPosition = { 5L },
