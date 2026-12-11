@@ -2,6 +2,7 @@
 
 package dev.benedek.sael.ui
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Album
@@ -22,6 +25,7 @@ import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SheetValue
@@ -34,14 +38,25 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -52,6 +67,7 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import dev.benedek.sael.data.model.Album
 import dev.benedek.sael.data.model.Track
 import dev.benedek.sael.ui.reusable.TEST_ARTWORK_URI
 import dev.benedek.sael.ui.reusable.isPortrait
@@ -61,6 +77,7 @@ import io.morfly.compose.bottomsheet.material3.BottomSheetScaffold
 import io.morfly.compose.bottomsheet.material3.BottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetScaffoldState
 import io.morfly.compose.bottomsheet.material3.rememberBottomSheetState
+import kotlinx.coroutines.launch
 import kotlin.math.pow
 
 
@@ -97,6 +114,7 @@ fun getCurrentSheetCornerRadius(progress: () -> Float): Dp {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun Main() {
+	val scope = rememberCoroutineScope()
 	val viewModel: MainViewModel = viewModel()
 	val bottomWindowInset = with(LocalDensity.current) {
 		WindowInsetsCompat.toWindowInsetsCompat(LocalView.current.rootWindowInsets!!)
@@ -138,6 +156,7 @@ fun Main() {
 	val context = LocalContext.current
 
 	val tracks by viewModel.tracks.collectAsState()
+	val albums by viewModel.albums.collectAsState()
 	LaunchedEffect(Unit) {
 		viewModel.scanTracks(context)
 	}
@@ -156,6 +175,8 @@ fun Main() {
 	Box(
 		modifier = Modifier.fillMaxSize()
 	) {
+		val pagerState = rememberPagerState { 2 }
+
 		BottomSheetScaffold(
 			scaffoldState = scaffoldState,
 			// sheetPeekHeight = navBarHeightDp + MiniPlayerDimensions.height,
@@ -202,15 +223,61 @@ fun Main() {
 			sheetMaxWidth = Float.POSITIVE_INFINITY.dp
 		) { paddingValues ->
 			Surface {
-				LazyColumn(
+				HorizontalPager(
+					state = pagerState,
 					modifier = Modifier
 						.fillMaxSize()
-						.padding(paddingValues),
-					verticalArrangement = Arrangement.Top,
-					horizontalAlignment = Alignment.CenterHorizontally
-				) {
-					items(tracks) { track: Track ->
-						TrackListItem(track, { viewModel.playTrack(track) }, {/*TODO*/ })
+						.padding(paddingValues)
+				) { page ->
+					var selectedAlbum by remember { mutableStateOf<Album?>(null) }
+
+					when (page) {
+						//Tracks
+						0 -> {
+							LazyColumn(
+								modifier = Modifier
+									.fillMaxSize(),
+								verticalArrangement = Arrangement.Top,
+								horizontalAlignment = Alignment.CenterHorizontally
+							) {
+								items(tracks) { track: Track ->
+									MusicItemCard(
+										track.artworkUri.toString(),
+										track.title ?: "",
+										track.artist ?: "",
+										{ viewModel.playTrack(track) },
+										{/*TODO*/ }
+									)
+									Log.d("debug", track.toString())
+								}
+							}
+						}
+						//Albums
+						1 -> {
+							if (selectedAlbum == null) {
+								LazyColumn(
+									modifier = Modifier
+										.fillMaxSize(),
+									verticalArrangement = Arrangement.Top,
+									horizontalAlignment = Alignment.CenterHorizontally
+								) {
+									items(albums) { album: Album ->
+										MusicItemCard(
+											album.artworkUri.toString(),
+											album.title ?: "",
+											album.artist ?: "",
+											{ selectedAlbum = album }, // TODO: make album page
+											{}
+										)
+										Log.d("debug", album.toString())
+									}
+								}
+							} else {
+								AlbumPage(selectedAlbum!!, viewModel::playTrack) {
+									selectedAlbum = null
+								}
+							}
+						}
 					}
 				}
 			}
@@ -231,7 +298,7 @@ fun Main() {
 					)
 				},
 				selected = true,
-				onClick = {/*TODO*/}
+				onClick = { scope.launch { pagerState.animateScrollToPage(0) } }
 			)
 			NavigationBarItem(
 				icon = {
@@ -241,14 +308,84 @@ fun Main() {
 					)
 				},
 				selected = true,
-				onClick = {/*TODO*/}
+				onClick = { scope.launch { pagerState.animateScrollToPage(1) } }
 			)
 		}
 	}
 }
 
 @Composable
-fun TrackListItem(track: Track, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
+fun AlbumPage(album: Album, playTrack: (Track) -> Unit, onBack: () -> Unit) {
+	// Tracklist
+	LazyColumn(
+		modifier = Modifier
+			.fillMaxSize(),
+		verticalArrangement = Arrangement.Top,
+		horizontalAlignment = Alignment.CenterHorizontally
+	) {
+		item {
+			// Header
+			Box(
+				Modifier,
+				Alignment.BottomCenter
+			) {
+
+				AsyncImage(
+					album.artworkUri.toString(),
+					"Cover",
+					Modifier
+						.fillMaxSize()
+						.blur( // Android 13 and up!
+							blurRadiusSpec = BlurRadiusSpec.verticalGradient(
+								listOf(
+									BlurStop(0f, 0.dp),
+									BlurStop(2/3f, 0.dp),
+									BlurStop(0.75f, 2.dp),
+									BlurStop(0.8f, 5.dp),
+									BlurStop(1f, 24.dp),
+								)
+							)
+						)
+						.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+						.drawWithContent {
+							drawContent()
+							drawRect(
+								brush = Brush.verticalGradient(
+									0f to Color.Black,
+									0.5f to Color.Black,
+									0.9f to Color.Black.copy(0.1f),
+									1f to Color.Transparent,
+
+								),
+								blendMode = BlendMode.DstIn
+							)
+						},
+					contentScale = ContentScale.FillWidth
+				)
+				Column(
+					Modifier.fillMaxWidth(),
+					Arrangement.Center,
+					Alignment.CenterHorizontally
+				) {
+					Text(album.title ?: "", textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineLarge)
+					Text(album.artist ?: "", textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+				}
+			}
+		}
+		items(album.tracks) { track: Track ->
+			MusicItemCard(
+				track.artworkUri.toString(),
+				track.title ?: "",
+				track.artist ?: "",
+				{ playTrack(track) },
+				{/*TODO*/ }
+			)
+			Log.d("debug", track.toString())
+		}
+	}
+}
+@Composable
+fun MusicItemCard(imageUri: String, title: String, description: String, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
 	Column(
 		Modifier
 			.fillMaxWidth()
@@ -261,15 +398,17 @@ fun TrackListItem(track: Track, onClick: () -> Unit, onFavoriteClick: () -> Unit
 		) {
 
 			AsyncImage(
-				track.artworkUri,
+				imageUri,
 				"Cover",
 				Modifier.size(MiniPlayerDimensions.height)
 			)
 
-			TitleArtist(
+			ColumnCard(
+				title,
+				description,
 				Modifier
 					.weight(1f)
-					.padding(start = 12.dp), track
+					.padding(start = 12.dp)
 			)
 			IconButton(
 				onFavoriteClick
@@ -293,27 +432,38 @@ private fun MainPreview() {
 
 @Preview(uiMode = UI_MODE_NIGHT_YES)
 @Composable
-private fun TrackListItemPreview() {
+private fun MusicItemCardPreview() {
 	SaelTheme(true) {
 		Surface {
-			TrackListItem(
-				track = Track(
-					id = 10,
-					title = "Title",
-					artist = "Artist",
-					album = "Album",
-					duration = 10L,
-					trackNumber = 1,
-					year = 10,
-					path = "",
-					mimeType = "",
-					bitrate = 10,
-					contentUri = "".toUri(),
-					artworkUri = TEST_ARTWORK_URI.toUri(),
-					lrcPath = null
-				),
+			MusicItemCard(
+				title = "Title",
+				description = "Artist",
+				imageUri = TEST_ARTWORK_URI,
 				onClick = {},
 				onFavoriteClick = {}
+			)
+		}
+	}
+}
+
+@Preview(uiMode = UI_MODE_NIGHT_YES)
+@Composable
+private fun AlbumPagePreview() {
+	SaelTheme {
+		Surface {
+			AlbumPage(
+				Album(
+					id = 1,
+					title = "Title",
+					artist = "Artist",
+					duration = 0,
+					year = 0,
+					artworkUri = TEST_ARTWORK_URI.toUri(),
+					path = "",
+					tracks = emptyList(),
+				),
+				{},
+				{}
 			)
 		}
 	}
