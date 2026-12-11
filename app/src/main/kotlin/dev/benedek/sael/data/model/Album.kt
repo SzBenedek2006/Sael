@@ -10,5 +10,6 @@ data class Album(
 	val duration: Long,
 	val year: Long,
 	val artworkUri: Uri,
-	val path: String?
+	val path: String?,
+	val tracks: List<Track> // TODO
 )
