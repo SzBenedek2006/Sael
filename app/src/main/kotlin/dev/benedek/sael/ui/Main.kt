@@ -4,14 +4,12 @@ package dev.benedek.sael.ui
 
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,12 +21,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.outlined.Album
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,6 +72,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import dev.benedek.sael.data.model.Album
 import dev.benedek.sael.data.model.Track
+import dev.benedek.sael.ui.reusable.MusicItemCard
 import dev.benedek.sael.ui.reusable.TEST_ARTWORK_URI
 import dev.benedek.sael.ui.reusable.isPortrait
 import dev.benedek.sael.ui.theme.SaelTheme
@@ -421,42 +418,6 @@ fun AlbumPage(album: Album, playTrack: (Track) -> Unit, onBack: () -> Unit) {
 		}
 	}
 }
-@Composable
-fun MusicItemCard(imageUri: String, title: String, description: String, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
-	Column(
-		Modifier
-			.fillMaxWidth()
-			.clickable(onClick = onClick)
-	) {
-		Row(
-			Modifier.fillMaxWidth(),
-			Arrangement.SpaceBetween,
-			Alignment.CenterVertically
-		) {
-
-			AsyncImage(
-				imageUri,
-				"Cover",
-				Modifier.size(MiniPlayerDimensions.height)
-			)
-
-			ColumnCard(
-				title,
-				description,
-				Modifier
-					.weight(1f)
-					.padding(start = 12.dp)
-			)
-			IconButton(
-				onFavoriteClick
-			) {
-				Icon(Icons.Outlined.FavoriteBorder, null)
-			}
-
-		}
-		// FlatEdgeLinearProgressIndicator({0.5f}, Modifier.fillMaxWidth())
-	}
-}
 
 
 @Preview(showBackground = true, showSystemUi = true, uiMode = UI_MODE_NIGHT_YES)
@@ -464,22 +425,6 @@ fun MusicItemCard(imageUri: String, title: String, description: String, onClick:
 private fun MainPreview() {
 	SaelTheme {
 		Main()
-	}
-}
-
-@Preview(uiMode = UI_MODE_NIGHT_YES)
-@Composable
-private fun MusicItemCardPreview() {
-	SaelTheme(true) {
-		Surface {
-			MusicItemCard(
-				title = "Title",
-				description = "Artist",
-				imageUri = TEST_ARTWORK_URI,
-				onClick = {},
-				onFavoriteClick = {}
-			)
-		}
 	}
 }
 

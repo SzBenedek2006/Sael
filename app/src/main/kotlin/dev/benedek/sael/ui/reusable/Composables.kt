@@ -5,20 +5,38 @@ package dev.benedek.sael.ui.reusable
  */
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.tooling.preview.AndroidUiModes
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import dev.benedek.sael.ui.ColumnCard
+import dev.benedek.sael.ui.MiniPlayerDimensions
+import dev.benedek.sael.ui.theme.SaelTheme
 
 @Composable
 fun FlatEdgeLinearProgressIndicator(
@@ -105,6 +123,59 @@ fun FlatEdgeLinearProgressIndicator(
 					)
 				}
 			}
+		}
+	}
+}
+
+@Composable
+fun MusicItemCard(imageUri: String, title: String, description: String, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
+	Column(
+		Modifier
+			.fillMaxWidth()
+			.clickable(onClick = onClick)
+	) {
+		Row(
+			Modifier.fillMaxWidth(),
+			Arrangement.SpaceBetween,
+			Alignment.CenterVertically
+		) {
+
+			AsyncImage(
+				imageUri,
+				"Cover",
+				Modifier.size(MiniPlayerDimensions.height)
+			)
+
+			ColumnCard(
+				title,
+				description,
+				Modifier
+					.weight(1f)
+					.padding(start = 12.dp)
+			)
+			IconButton(
+				onFavoriteClick
+			) {
+				Icon(Icons.Outlined.FavoriteBorder, null)
+			}
+
+		}
+		// FlatEdgeLinearProgressIndicator({0.5f}, Modifier.fillMaxWidth())
+	}
+}
+
+@Preview(uiMode = AndroidUiModes.UI_MODE_NIGHT_YES)
+@Composable
+private fun MusicItemCardPreview() {
+	SaelTheme(true) {
+		Surface {
+			MusicItemCard(
+				title = "Title",
+				description = "Artist",
+				imageUri = TEST_ARTWORK_URI,
+				onClick = {},
+				onFavoriteClick = {}
+			)
 		}
 	}
 }
