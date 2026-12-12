@@ -479,7 +479,7 @@ fun PlayerSeekBar(
 
 // TODO: Accept null for text, and display differently than empty string would
 @Composable
-fun ColumnCard(title: String, description: String, modifier: Modifier = Modifier) {
+fun ColumnCard(title: String, description: String, modifier: Modifier = Modifier, isActive: Boolean = false) {
 	Column(
 		verticalArrangement = Arrangement.Center,
 		modifier = modifier
@@ -487,9 +487,11 @@ fun ColumnCard(title: String, description: String, modifier: Modifier = Modifier
 		var typography = MaterialTheme.typography.bodyLarge
 		Text(
 			text = title,
+			color = if (isActive) MaterialTheme.colorScheme.primary
+			else Color.Unspecified,
 			style = typography,
 			fontWeight = FontWeight.Bold
-			)
+		)
 		typography = MaterialTheme.typography.bodySmall
 		Text(
 			text = description,
