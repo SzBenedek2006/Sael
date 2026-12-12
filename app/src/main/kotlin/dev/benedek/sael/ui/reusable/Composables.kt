@@ -7,8 +7,10 @@ package dev.benedek.sael.ui.reusable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,8 +20,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -128,39 +132,54 @@ fun FlatEdgeLinearProgressIndicator(
 }
 
 @Composable
-fun MusicItemCard(imageUri: String, title: String, description: String, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
-	Column(
-		Modifier
-			.fillMaxWidth()
-			.clickable(onClick = onClick)
+fun MusicItemCard(
+	imageUri: String,
+	title: String,
+	description: String,
+	onClick: () -> Unit,
+	onFavoriteClick: () -> Unit,
+	isActive: Boolean = false
+) {
+	Surface(
+		color = if (isActive)
+			MaterialTheme.colorScheme.surfaceVariant else
+			MaterialTheme.colorScheme.surface,
 	) {
-		Row(
-			Modifier.fillMaxWidth(),
-			Arrangement.SpaceBetween,
-			Alignment.CenterVertically
+		Column(
+			Modifier
+				.fillMaxWidth()
+				.clickable(onClick = onClick)
 		) {
-
-			AsyncImage(
-				imageUri,
-				"Cover",
-				Modifier.size(MiniPlayerDimensions.height)
-			)
-
-			ColumnCard(
-				title,
-				description,
-				Modifier
-					.weight(1f)
-					.padding(start = 12.dp)
-			)
-			IconButton(
-				onFavoriteClick
+			Row(
+				Modifier.fillMaxWidth(),
+				Arrangement.SpaceBetween,
+				Alignment.CenterVertically
 			) {
-				Icon(Icons.Outlined.FavoriteBorder, null)
-			}
 
+				AsyncImage(
+					imageUri,
+					"Cover",
+					Modifier.size(MiniPlayerDimensions.height)
+				)
+
+				ColumnCard(
+					title,
+					description,
+					Modifier
+						.weight(1f)
+						.padding(start = 12.dp),
+					isActive
+				)
+				IconButton(
+					onFavoriteClick
+				) {
+					Icon(Icons.Outlined.FavoriteBorder, null)
+				}
+
+			}
+			// TODO: Display progress if desired
+			// FlatEdgeLinearProgressIndicator({0.5f}, Modifier.fillMaxWidth())
 		}
-		// FlatEdgeLinearProgressIndicator({0.5f}, Modifier.fillMaxWidth())
 	}
 }
 
@@ -168,14 +187,38 @@ fun MusicItemCard(imageUri: String, title: String, description: String, onClick:
 @Composable
 private fun MusicItemCardPreview() {
 	SaelTheme(true) {
-		Surface {
+		Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
+			Text("Please steal focus thank you", Modifier.clickable{})
+			repeat(5) {
+				MusicItemCard(
+					title = "Title",
+					description = "Artist",
+					imageUri = TEST_ARTWORK_URI,
+					onClick = {},
+					onFavoriteClick = {},
+					isActive = false
+				)
+			}
+
 			MusicItemCard(
 				title = "Title",
 				description = "Artist",
 				imageUri = TEST_ARTWORK_URI,
 				onClick = {},
-				onFavoriteClick = {}
+				onFavoriteClick = {},
+				isActive = true
 			)
+
+			repeat(5) {
+				MusicItemCard(
+					title = "Title",
+					description = "Artist",
+					imageUri = TEST_ARTWORK_URI,
+					onClick = {},
+					onFavoriteClick = {},
+					isActive = false
+				)
+			}
 		}
 	}
 }
