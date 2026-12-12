@@ -105,7 +105,7 @@ class MediaStoreTrackDataSource(
 						?.toLong() ?: 0L,
 					artworkUri = first.artworkUri,
 					path = first.path,
-					tracks = albumTracks
+					tracks = albumTracks.sortedBy { it.trackNumber }
 				)
 			}
 			.sortedBy { it.title.orEmpty().lowercase() }
